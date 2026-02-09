@@ -1,0 +1,195 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>101 Days Hard Challenge – Pro Tracker</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root {
+  --bg: #0e1117;
+  --card: #161b22;
+  --task: #1f2633;
+  --border: #2a2f3a;
+  --green: #22c55e;
+  --red: #ef4444;
+  --accent: #3b82f6;
+  --text: #e5e7eb;
+  --muted: #9ca3af;
+}
+
+body {
+  background: linear-gradient(180deg, #0e1117, #0b0f14);
+  font-family: Segoe UI, Arial, sans-serif;
+  color: var(--text);
+  padding: 20px;
+}
+
+h1 {
+  text-align: center;
+  margin-bottom: 30px;
+}
+
+.day {
+  background: var(--card);
+  border-radius: 14px;
+  padding: 18px;
+  margin-bottom: 22px;
+  border: 2px solid var(--border);
+  transition: border 0.3s;
+}
+
+.day.complete {
+  border-color: var(--green);
+}
+
+.day.incomplete {
+  border-color: var(--red);
+}
+
+.day-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 10px;
+}
+
+.status {
+  font-weight: bold;
+  font-size: 13px;
+  padding: 4px 12px;
+  border-radius: 999px;
+}
+
+.complete .status {
+  background: rgba(34,197,94,0.15);
+  color: var(--green);
+}
+
+.incomplete .status {
+  background: rgba(239,68,68,0.15);
+  color: var(--red);
+}
+
+.workout {
+  background: linear-gradient(135deg, var(--accent), #1e3a8a);
+  padding: 6px 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: bold;
+}
+
+.tasks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 12px;
+}
+
+.task {
+  background: var(--task);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 10px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  flex: 1 1 160px;
+}
+
+.task input {
+  accent-color: var(--green);
+  transform: scale(1.1);
+}
+
+@media (max-width: 700px) {
+  .task {
+    flex: 1 1 100%;
+  }
+}
+</style>
+</head>
+
+<body>
+
+<h1>🔥 101 Days Hard Challenge</h1>
+
+<script>
+const workouts = [
+  "Shoulders + Triceps",
+  "Chest + Biceps",
+  "LEGS – High Intensity",
+  "Back + Shoulders",
+  "Chest + Triceps",
+  "Back + Biceps",
+  "REST DAY"
+];
+
+const tasks = [
+  "Wake 6:00 AM",
+  "HIIT / Cardio",
+  "Workout Done",
+  "Stretching",
+  "Whey Protein",
+  "Eggs Intake",
+  "Lunch Done",
+  "Dinner Done",
+  "Water 3+ Litres",
+  "Creatine",
+  "Phone OFF 11 PM",
+  "Reading",
+  "Magnesium",
+  "Sleep 11:30 PM"
+];
+
+function updateDayStatus(day) {
+  const dayEl = document.getElementById(`day-${day}`);
+  let completed = true;
+
+  tasks.forEach((_, i) => {
+    if (localStorage.getItem(`d${day}_t${i}`) !== "true") {
+      completed = false;
+    }
+  });
+
+  dayEl.classList.remove("complete", "incomplete");
+  dayEl.classList.add(completed ? "complete" : "incomplete");
+
+  dayEl.querySelector(".status").textContent =
+    completed ? "COMPLETED ✅" : "NOT COMPLETED ❌";
+}
+
+for (let day = 1; day <= 101; day++) {
+  const workout = workouts[(day - 1) % 7];
+
+  document.write(`
+    <div class="day incomplete" id="day-${day}">
+      <div class="day-header">
+        <div><strong>Day ${day}</strong></div>
+        <div class="status">NOT COMPLETED ❌</div>
+      </div>
+      <div class="workout">${workout}</div>
+      <div class="tasks">
+  `);
+
+  tasks.forEach((task, i) => {
+    const id = `d${day}_t${i}`;
+    const checked = localStorage.getItem(id) === "true" ? "checked" : "";
+
+    document.write(`
+      <div class="task">
+        <input type="checkbox" ${checked}
+          onchange="localStorage.setItem('${id}', this.checked); updateDayStatus(${day});">
+        ${task}
+      </div>
+    `);
+  });
+
+  document.write(`</div></div>`);
+  setTimeout(() => updateDayStatus(day), 0);
+}
+</script>
+
+</body>
+</html>
